@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>International Robotics Competition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0b1220;
+      color: #e8eef7;
+      line-height: 1.6;
+    }
+
+    header {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background:
+        linear-gradient(rgba(11, 18, 32, 0.82), rgba(11, 18, 32, 0.92)),
+        url("your-hero-image.jpg") center/cover no-repeat;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      margin-bottom: 1rem;
+      color: #ffffff;
+    }
+
+    .accent { color: #38bdf8; }
+
+    p.lead {
+      max-width: 720px;
+      margin: 0 auto 2rem;
+      font-size: 1.15rem;
+      color: #c9d6e8;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 0.9rem 1.8rem;
+      border-radius: 999px;
+      background: #38bdf8;
+      color: #04121f;
+      font-weight: bold;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+    }
+
+    section {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #ffffff;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: #121c2e;
+      border: 1px solid #1f3350;
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .card h3 {
+      color: #38bdf8;
+      margin-bottom: 0.5rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid #1f3350;
+      color: #8ba3bf;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 3rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>International <span class="accent">Robotics Competition</span></h1>
+      <p class="lead">
+        Bringing together student innovators to design, build, and compete
+        with autonomous robots.
+      </p>
+      <a class="button" href="#register">Register Your Team</a>
+    </div>
+  </header>
+
+  <section id="about">
+    <h2>About the Competition</h2>
+    <p>
+      The International Robotics Competition challenges teams to create
+      robots that solve real-world problems through engineering, programming,
+      and teamwork.
+    </p>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Who Can Join</h3>
+        <p>Open to student teams from schools, universities, and community robotics clubs worldwide.</p>
+      </div>
+      <div class="card">
+        <h3>Competition Format</h3>
+        <p>Teams complete design reviews, qualification rounds, and a final challenge.</p>
+      </div>
+      <div class="card">
+        <h3>Important Dates</h3>
+        <p>Registration opens soon. Check the schedule section for deadlines and event dates.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <h2>Schedule</h2>
+    <p><strong>Registration deadline:</strong> [Add date]</p>
+    <p><strong>Competition dates:</strong> [Add dates]</p>
+    <p><strong>Location:</strong> [Add city and venue, or “Virtual”]</p>
+  </section>
+
+  <section id="register">
+    <h2>Register</h2>
+    <p>
+      Ready to compete? Add your registration form link, Google Form link,
+      or email contact here.
+    </p>
+    <a class="button" href="[YOUR_REGISTRATION_LINK]">Register Now</a>
+  </section>
+
+  <footer>
+    <p>© 2026 International Robotics Competition. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
