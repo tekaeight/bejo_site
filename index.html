@@ -1,162 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>International Robotics Competition</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1a14">
+  <meta name="description" content="Live BEJO Hydroponics system readings and controls">
+  <title>BEJO Hydroponics</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #0b1220;
-      color: #e8eef7;
-      line-height: 1.6;
-    }
-
-    header {
-      min-height: 90vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-      background:
-        linear-gradient(rgba(11, 18, 32, 0.82), rgba(11, 18, 32, 0.92)),
-        url("your-hero-image.jpg") center/cover no-repeat;
-    }
-
-    h1 {
-      font-size: clamp(2.2rem, 6vw, 4rem);
-      margin-bottom: 1rem;
-      color: #ffffff;
-    }
-
-    .accent { color: #38bdf8; }
-
-    p.lead {
-      max-width: 720px;
-      margin: 0 auto 2rem;
-      font-size: 1.15rem;
-      color: #c9d6e8;
-    }
-
-    .button {
-      display: inline-block;
-      padding: 0.9rem 1.8rem;
-      border-radius: 999px;
-      background: #38bdf8;
-      color: #04121f;
-      font-weight: bold;
-      text-decoration: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
-    }
-
-    section {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 4rem 1.5rem;
-    }
-
-    h2 {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-      color: #ffffff;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.25rem;
-      margin-top: 2rem;
-    }
-
-    .card {
-      background: #121c2e;
-      border: 1px solid #1f3350;
-      border-radius: 16px;
-      padding: 1.5rem;
-    }
-
-    .card h3 {
-      color: #38bdf8;
-      margin-bottom: 0.5rem;
-    }
-
-    footer {
-      text-align: center;
-      padding: 2rem;
-      border-top: 1px solid #1f3350;
-      color: #8ba3bf;
-      font-size: 0.9rem;
-    }
-
-    @media (max-width: 600px) {
-      section { padding: 3rem 1rem; }
-    }
+    :root{color-scheme:dark;--bg:#0f1a14;--card:#17271e;--tx:#e8f5ec;--mut:#a4bea9;--ok:#3ddc84;--bad:#ff7378;--line:#294333;--focus:#b4f5c7}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+    header{padding:20px 16px 8px;max-width:1000px;margin:auto}h1{margin:0;font-size:clamp(21px,4vw,28px)}header small{display:block;color:var(--mut);margin-top:4px}
+    main{max-width:1000px;margin:auto}#status{margin:12px 16px 18px;padding:13px 16px;border-radius:12px;font-weight:650;background:var(--card);border-left:5px solid var(--ok)}#status.bad{border-color:var(--bad)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:0 16px 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}
+    .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.v{font-size:clamp(25px,5vw,32px);font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}.r{color:var(--mut);font-size:12px;margin-top:3px;min-height:1em}
+    canvas{display:block;width:100%;height:58px;margin-top:8px}h2{font-size:16px;margin:8px 16px 10px;color:var(--mut)}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:0 16px 28px}
+    button{min-height:52px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;background:#25402f;color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s}button:hover:not(:disabled){border-color:var(--ok)}button.on{background:var(--ok);color:#06210f}button:disabled{opacity:.65;cursor:wait}button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-
-  <header>
-    <div>
-      <h1>International <span class="accent">Robotics Competition</span></h1>
-      <p class="lead">
-        Bringing together student innovators to design, build, and compete
-        with autonomous robots.
-      </p>
-      <a class="button" href="#register">Register Your Team</a>
-    </div>
-  </header>
-
-  <section id="about">
-    <h2>About the Competition</h2>
-    <p>
-      The International Robotics Competition challenges teams to create
-      robots that solve real-world problems through engineering, programming,
-      and teamwork.
-    </p>
-
-    <div class="cards">
-      <div class="card">
-        <h3>Who Can Join</h3>
-        <p>Open to student teams from schools, universities, and community robotics clubs worldwide.</p>
-      </div>
-      <div class="card">
-        <h3>Competition Format</h3>
-        <p>Teams complete design reviews, qualification rounds, and a final challenge.</p>
-      </div>
-      <div class="card">
-        <h3>Important Dates</h3>
-        <p>Registration opens soon. Check the schedule section for deadlines and event dates.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="schedule">
-    <h2>Schedule</h2>
-    <p><strong>Registration deadline:</strong> [Add date]</p>
-    <p><strong>Competition dates:</strong> [Add dates]</p>
-    <p><strong>Location:</strong> [Add city and venue, or “Virtual”]</p>
-  </section>
-
-  <section id="register">
-    <h2>Register</h2>
-    <p>
-      Ready to compete? Add your registration form link, Google Form link,
-      or email contact here.
-    </p>
-    <a class="button" href="[YOUR_REGISTRATION_LINK]">Register Now</a>
-  </section>
-
-  <footer>
-    <p>© 2026 International Robotics Competition. All rights reserved.</p>
-  </footer>
-
+  <header><h1>BEJO Hydroponics</h1><small id="ts" role="status" aria-live="polite">Connecting…</small></header>
+  <main>
+    <div id="status" role="status" aria-live="polite">Waiting for system data…</div>
+    <section class="grid" aria-label="Live sensor readings">
+      <article class="card"><div class="l">Temperature</div><div class="v" id="t">—</div><div class="r">Target 20–30 °C</div><canvas id="ct" aria-label="Temperature history"></canvas></article>
+      <article class="card"><div class="l">Humidity</div><div class="v" id="h">—</div><div class="r">Relative humidity</div></article>
+      <article class="card"><div class="l">pH</div><div class="v" id="ph">—</div><div class="r">Target 5.0–6.0</div><canvas id="cph" aria-label="pH history"></canvas></article>
+      <article class="card"><div class="l">TDS</div><div class="v" id="tds">—</div><div class="r">Target 1000–1500 ppm</div><canvas id="ctds" aria-label="TDS history"></canvas></article>
+      <article class="card"><div class="l">Water level</div><div class="v" id="w">—</div><div class="r">Tank sensor</div></article>
+    </section>
+    <h2>Controls</h2>
+    <section class="ctl" aria-label="System controls">
+      <button id="b_m" type="button" aria-pressed="false">Main pump: —</button>
+      <button id="b_n" type="button" aria-pressed="false">Nutrient pump: —</button>
+      <button id="b_g" type="button" aria-pressed="false">Grow light: —</button>
+    </section>
+  </main>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const state = { data: null, history: { temp: [], ph: [], tds: [] }, busy: new Set() };
+  const controls = { main: ['b_m', 'Main pump'], nutri: ['b_n', 'Nutrient pump'], grow: ['b_g', 'Grow light'] };
+  function numberText(value, digits, unit = '') {
+    return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : 'ERR';
+  }
+  async function getJSON(url, options = {}) {
+    const response = await fetch(url, { cache: 'no-store', ...options });
+    if (!response.ok) throw new Error(`Request failed (${response.status})`);
+    return response.json();
+  }
+  function renderData(d) {
+    $('t').textContent = numberText(d.temp, 1, ' °C');
+    $('h').textContent = numberText(d.hum, 0, ' %');
+    $('ph').textContent = numberText(d.ph, 2);
+    $('tds').textContent = numberText(d.tds, 0, ' ppm');
+    $('w').textContent = d.water === true ? 'OK' : d.water === false ? 'EMPTY' : 'ERR';
+    const status = $('status');
+    status.textContent = `System: ${typeof d.status === 'string' ? d.status : 'Unknown'}`;
+    status.classList.toggle('bad', d.safe !== true);
+    for (const [channel, [id, label]] of Object.entries(controls)) {
+      const on = d[channel] === true;
+      const button = $(id);
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-pressed', String(on));
+      button.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
+    }
+  }
+  async function upd() {
+    try {
+      const d = await getJSON('/api/data');
+      if (!d || typeof d !== 'object') throw new Error('Invalid data');
+      state.data = d; renderData(d);
+      $('ts').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    } catch (error) {
+      $('ts').textContent = 'Connection lost — retrying…';
+      $('status').textContent = 'System status unavailable';
+      $('status').classList.add('bad');
+    }
+  }
+  async function tg(channel) {
+    if (state.busy.has(channel) || !state.data || typeof state.data[channel] !== 'boolean') return;
+    const [id, label] = controls[channel], button = $(id);
+    state.busy.add(channel); button.disabled = true;
+    try {
+      const params = new URLSearchParams({ ch: channel, state: state.data[channel] ? '0' : '1' });
+      await getJSON(`/api/relay?${params}`);
+      await upd();
+    } catch (error) {
+      $('ts').textContent = `Could not update ${label.toLowerCase()} — retrying…`;
+    } finally {
+      state.busy.delete(channel); button.disabled = false;
+    }
+  }
+  function spark(id, values, color) {
+    const canvas = $(id), rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * ratio); canvas.height = Math.round(58 * ratio);
+    const ctx = canvas.getContext('2d'); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, rect.width, 58);
+    const points = Array.isArray(values) ? values.map(v => typeof v === 'number' && Number.isFinite(v) ? v : null) : [];
+    const valid = points.filter(v => v !== null); if (valid.length < 2) return;
+    const min = Math.min(...valid), range = Math.max(...valid) - min || 1, step = rect.width / Math.max(points.length - 1, 1);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+    let drawing = false;
+    points.forEach((v, i) => { if (v === null) { drawing = false; return; } const x = i * step, y = 50 - ((v - min) / range) * 42; if (drawing) ctx.lineTo(x, y); else { ctx.moveTo(x, y); drawing = true; } });
+    ctx.stroke();
+  }
+  async function hist() {
+    try {
+      const d = await getJSON('/api/history');
+      if (!d || typeof d !== 'object') return;
+      state.history = d;
+    } catch (error) { /* Keep the last available history while the endpoint reconnects. */ }
+    spark('ct', state.history.temp, '#ffb74d'); spark('cph', state.history.ph, '#7bd88f'); spark('ctds', state.history.tds, '#4fc3f7');
+  }
+  for (const [channel, [id]] of Object.entries(controls)) $(id).addEventListener('click', () => tg(channel));
+  let resizeTimer;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { spark('ct', state.history.temp, '#ffb74d'); spark('cph', state.history.ph, '#7bd88f'); spark('ctds', state.history.tds, '#4fc3f7'); }, 120); });
+  upd(); hist(); setInterval(upd, 2000); setInterval(hist, 10000);
+</script>
 </body>
 </html>
+
