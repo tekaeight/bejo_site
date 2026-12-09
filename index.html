@@ -1,124 +1,217 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f1a14">
-  <meta name="description" content="Live BEJO Hydroponics system readings and controls">
-  <title>BEJO Hydroponics</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0f1a14;--card:#17271e;--tx:#e8f5ec;--mut:#a4bea9;--ok:#3ddc84;--bad:#ff7378;--line:#294333;--focus:#b4f5c7}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-    header{padding:20px 16px 8px;max-width:1000px;margin:auto}h1{margin:0;font-size:clamp(21px,4vw,28px)}header small{display:block;color:var(--mut);margin-top:4px}
-    main{max-width:1000px;margin:auto}#status{margin:12px 16px 18px;padding:13px 16px;border-radius:12px;font-weight:650;background:var(--card);border-left:5px solid var(--ok)}#status.bad{border-color:var(--bad)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:0 16px 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}
-    .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.v{font-size:clamp(25px,5vw,32px);font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}.r{color:var(--mut);font-size:12px;margin-top:3px;min-height:1em}
-    canvas{display:block;width:100%;height:58px;margin-top:8px}h2{font-size:16px;margin:8px 16px 10px;color:var(--mut)}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:0 16px 28px}
-    button{min-height:52px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;background:#25402f;color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s}button:hover:not(:disabled){border-color:var(--ok)}button.on{background:var(--ok);color:#06210f}button:disabled{opacity:.65;cursor:wait}button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEJO | Smart Portable Hydroponics</title>
+<meta name="description" content="BEJO: a battery-based, IoT-monitored portable hydroponic system for urban agriculture. SMAN 2 Kota Tangerang Selatan, 2026.">
+<style>
+:root{
+  --bg:#0f1a14; --bg2:#13211a; --card:#17271e; --line:#24382c;
+  --tx:#e8f5ec; --mut:#8fb09a; --ac:#3ddc84; --ac2:#7bd88f; --warn:#ffb74d; --blue:#4fc3f7;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.65}
+a{color:var(--ac2)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(15,26,20,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav b{letter-spacing:.08em}
+nav ul{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-size:14px}
+nav a{text-decoration:none;color:var(--mut)}
+nav a:hover{color:var(--tx)}
+@media(max-width:640px){nav ul{display:none}}
+.hero{padding:72px 0 48px;text-align:center}
+.tag{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);border:1px solid var(--line);border-radius:99px;padding:4px 14px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.1;margin:18px 0 8px}
+.hero p.sub{font-size:clamp(16px,2.2vw,20px);color:var(--mut);max-width:680px;margin:0 auto 28px}
+.btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;margin:4px}
+.btn.p{background:var(--ac);color:#06210f}
+.btn.s{border:1px solid var(--line);color:var(--tx)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--bg2)}
+h2{font-size:28px;margin:0 0 8px}
+.lead{color:var(--mut);max-width:720px;margin:0 0 28px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.num{font-size:34px;font-weight:800;color:var(--ac)}
+.stat{text-align:center}
+.stat span{display:block;color:var(--mut);font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 4px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.node small{display:block;color:var(--mut);font-size:12px}
+.arrow{color:var(--ac);font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#06210f;border-color:var(--ac);font-weight:700}
+canvas{width:100%;height:300px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600}
+.note{background:var(--card);border-left:4px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:18px;color:var(--mut);font-size:14px}
+.note b{color:var(--tx)}
+ol.steps{padding-left:20px}
+ol.steps li{margin-bottom:8px}
+code{background:#0b130f;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.92em;color:var(--ac2)}
+.sdg{display:flex;gap:12px;flex-wrap:wrap}
+.sdg div{flex:1 1 260px}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
+</style>
 </head>
 <body>
-  <header><h1>BEJO Hydroponics</h1><small id="ts" role="status" aria-live="polite">Connecting…</small></header>
-  <main>
-    <div id="status" role="status" aria-live="polite">Waiting for system data…</div>
-    <section class="grid" aria-label="Live sensor readings">
-      <article class="card"><div class="l">Temperature</div><div class="v" id="t">—</div><div class="r">Target 20–30 °C</div><canvas id="ct" aria-label="Temperature history"></canvas></article>
-      <article class="card"><div class="l">Humidity</div><div class="v" id="h">—</div><div class="r">Relative humidity</div></article>
-      <article class="card"><div class="l">pH</div><div class="v" id="ph">—</div><div class="r">Target 5.0–6.0</div><canvas id="cph" aria-label="pH history"></canvas></article>
-      <article class="card"><div class="l">TDS</div><div class="v" id="tds">—</div><div class="r">Target 1000–1500 ppm</div><canvas id="ctds" aria-label="TDS history"></canvas></article>
-      <article class="card"><div class="l">Water level</div><div class="v" id="w">—</div><div class="r">Tank sensor</div></article>
-    </section>
-    <h2>Controls</h2>
-    <section class="ctl" aria-label="System controls">
-      <button id="b_m" type="button" aria-pressed="false">Main pump: —</button>
-      <button id="b_n" type="button" aria-pressed="false">Nutrient pump: —</button>
-      <button id="b_g" type="button" aria-pressed="false">Grow light: —</button>
-    </section>
-  </main>
+
+<nav><div class="wrap">
+  <b>BEJO</b>
+  <ul>
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#system">System</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="tag">Urban farming &middot; IoT &middot; Off-grid</span>
+  <h1>BEJO</h1>
+  <p class="sub">Battery-Based Eco-Efficient Joint-System for Off-Grid Hydroponics. A portable, sensor-monitored hydroponic unit built to grow food where land is scarce.</p>
+  <a class="btn p" href="#results">See the results</a>
+  <a class="btn s" href="#system">How it works</a>
+</div></header>
+
+<section id="problem"><div class="wrap">
+  <h2>Why we built it</h2>
+  <p class="lead">Cities keep growing while farmland shrinks. Indonesia's population is projected to rise from 266.9 million (2019) to 284.4 million (2025), and the national prime paddy area fell by 79.6 thousand hectares between 2019 and 2024. Hydroponics needs very little land, but ordinary setups still need constant checking of nutrients and pH.</p>
+  <div class="grid">
+    <div class="card"><h3>Little land</h3><p>Grows leafy vegetables in a compact, portable unit, suitable for balconies, rooftops and small yards.</p></div>
+    <div class="card"><h3>Always monitored</h3><p>Sensors track temperature, humidity, pH, nutrient level (TDS) and water level in real time.</p></div>
+    <div class="card"><h3>Off-grid ready</h3><p>Runs from a battery with a solar panel, and creates its own WiFi hotspot so it works without a router.</p></div>
+  </div>
+</div></section>
+
+<section id="system"><div class="wrap">
+  <h2>How the system works</h2>
+  <p class="lead">An ESP32-S3 reads the sensors every two seconds, decides if conditions are safe, and shows the result on three screens at once.</p>
+  <div class="flow">
+    <div class="node">Sensors<small>DHT22, pH, TDS, float</small></div><span class="arrow">&rarr;</span>
+    <div class="node">ESP32-S3<small>median filtering, safety logic</small></div><span class="arrow">&rarr;</span>
+    <div class="node">Outputs<small>TFT screen, web page, Blynk app</small></div>
+  </div>
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><h3>Smart status</h3><p>Flags NO WATER, TEMP LOW/HIGH, pH too acid/base and TDS low/high. A missing sensor shows as an error instead of a made-up number.</p></div>
+    <div class="card"><h3>Pump protection</h3><p>If the float switch says the tank is empty, both pumps switch off and cannot be turned on until water returns.</p></div>
+    <div class="card"><h3>Remote control</h3><p>The main pump, nutrient pump and grow light can be switched from the built-in web page or from Blynk.</p></div>
+    <div class="card"><h3>Real pH calibration</h3><p>Two-point calibration with pH 7 and pH 4 buffers, saved on the device.</p></div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>Hardware</h3><p>ESP32-S3, 480x320 SPI TFT, DHT22, analog pH and TDS sensors, float switch, relay module, 12V pumps, grow light, 18650 battery pack with solar charge controller.</p></div>
+    <div class="card"><h3>Growing setup</h3><p>Pakcoy (Brassica rapa L.) in rockwool with AB Mix nutrient solution, three plant chambers per system.</p></div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>Experiment results</h2>
+  <p class="lead">We grew pakcoy in BEJO and in a conventional hydroponic system and measured them on days 1, 7, 14 and 21. Each point is the average of three plant chambers.</p>
+
+  <div class="grid" style="margin-bottom:22px">
+    <div class="card stat"><div class="num">21</div><span>days observed</span></div>
+    <div class="card stat"><div class="num">3</div><span>chambers per system</span></div>
+    <div class="card stat"><div class="num">25.3 cm</div><span>BEJO height, day 21</span></div>
+    <div class="card stat"><div class="num">25.16 cm</div><span>conventional, day 21</span></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-k="height" class="on">Plant height</button>
+    <button data-k="weight">Plant weight</button>
+    <button data-k="leaves">Leaf count</button>
+  </div>
+  <canvas id="chart"></canvas>
+  <table id="tbl"></table>
+
+  <div class="note"><b>How to read the statistics.</b> A two-way ANOVA found significant effects (p &lt; 0.05) of the cultivation system, of time, and of their interaction on height and leaf count (p = 0.004, 4.3&times;10<sup>-18</sup> and 0.01 for height; 0.0015, 2.1&times;10<sup>-9</sup> and 0.001 for leaves). For weight, the system-by-time interaction was significant (p = 0.001). A significant system effect means the two systems differ. It does not mean BEJO grows better: by day 21 BEJO plants had about the same height, but slightly lower weight and fewer leaves than the conventional system.</div>
+  <div class="note"><b>Limits of this study.</b> Small sample (three chambers per system), a 21-day run, and one crop species. Future work: larger samples, longer runs, other crops, and measured water and energy use for both systems.</div>
+</div></section>
+
+<section id="dashboard"><div class="wrap">
+  <h2>Live dashboard</h2>
+  <p class="lead">The dashboard is served by the BEJO device itself, so it works with no internet. It shows live values, 10-minute trend charts, and buttons for the pumps and grow light.</p>
+  <ol class="steps">
+    <li>Power the BEJO unit and wait about 15 seconds.</li>
+    <li>On your phone or laptop, join the WiFi <code>BEJO-Hydroponics</code>.</li>
+    <li>If the phone warns about no internet, choose to stay connected.</li>
+    <li>Open <code>http://192.168.4.1</code> in a browser. Type the <code>http://</code> part.</li>
+    <li>On the same router as the device, <code>http://bejo.local</code> also works.</li>
+  </ol>
+  <div class="note"><b>Why there is no live link on this page.</b> This site uses HTTPS, and browsers block it from reading the device's plain-HTTP dashboard. Open the device's own address, as above, to see live data.</div>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <h2>About the project</h2>
+  <p class="lead">BEJO was developed by students of SMAN 2 Kota Tangerang Selatan, Banten, Indonesia, from May to July 2026, with testing at the school and Pamulang Hydroponic Farm.</p>
+  <div class="sdg">
+    <div class="card"><h3>SDG 11</h3><p>Sustainable cities and communities: local food production in dense urban areas.</p></div>
+    <div class="card"><h3>SDG 13</h3><p>Climate action: shorter food supply chains and renewable, battery-and-solar operation.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">BEJO &middot; SMAN 2 Kota Tangerang Selatan &middot; 2026</div></footer>
+
 <script>
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const state = { data: null, history: { temp: [], ph: [], tds: [] }, busy: new Set() };
-  const controls = { main: ['b_m', 'Main pump'], nutri: ['b_n', 'Nutrient pump'], grow: ['b_g', 'Grow light'] };
-  function numberText(value, digits, unit = '') {
-    return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : 'ERR';
+const DAYS=[1,7,14,21];
+const DATA={
+  height:{label:'Plant height (cm)',bejo:[2.6,7.7,12.2,25.3],conv:[3,8.8,12.8,25.16]},
+  weight:{label:'Plant weight (g)',bejo:[1.3,5.2,8.16,21],conv:[1.6,7.6,10.83,21.76]},
+  leaves:{label:'Leaf count',bejo:[2,4.3,6.3,8.6],conv:[2,3.6,7.6,11.3]}
+};
+let cur='height';
+const cv=document.getElementById('chart');
+
+function draw(){
+  const d=DATA[cur],dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const L=48,R=20,T=34,B=36,pw=W-L-R,ph=H-T-B;
+  const max=Math.max(...d.bejo,...d.conv)*1.1;
+  x.font='12px system-ui,sans-serif';
+  x.strokeStyle='#24382c';x.fillStyle='#8fb09a';x.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=T+ph-i/4*ph;
+    x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();
+    x.textAlign='right';x.fillText((max*i/4).toFixed(max>20?0:1),L-8,y+4);
   }
-  async function getJSON(url, options = {}) {
-    const response = await fetch(url, { cache: 'no-store', ...options });
-    if (!response.ok) throw new Error(`Request failed (${response.status})`);
-    return response.json();
-  }
-  function renderData(d) {
-    $('t').textContent = numberText(d.temp, 1, ' °C');
-    $('h').textContent = numberText(d.hum, 0, ' %');
-    $('ph').textContent = numberText(d.ph, 2);
-    $('tds').textContent = numberText(d.tds, 0, ' ppm');
-    $('w').textContent = d.water === true ? 'OK' : d.water === false ? 'EMPTY' : 'ERR';
-    const status = $('status');
-    status.textContent = `System: ${typeof d.status === 'string' ? d.status : 'Unknown'}`;
-    status.classList.toggle('bad', d.safe !== true);
-    for (const [channel, [id, label]] of Object.entries(controls)) {
-      const on = d[channel] === true;
-      const button = $(id);
-      button.classList.toggle('on', on);
-      button.setAttribute('aria-pressed', String(on));
-      button.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
-    }
-  }
-  async function upd() {
-    try {
-      const d = await getJSON('/api/data');
-      if (!d || typeof d !== 'object') throw new Error('Invalid data');
-      state.data = d; renderData(d);
-      $('ts').textContent = `Updated ${new Date().toLocaleTimeString()}`;
-    } catch (error) {
-      $('ts').textContent = 'Connection lost — retrying…';
-      $('status').textContent = 'System status unavailable';
-      $('status').classList.add('bad');
-    }
-  }
-  async function tg(channel) {
-    if (state.busy.has(channel) || !state.data || typeof state.data[channel] !== 'boolean') return;
-    const [id, label] = controls[channel], button = $(id);
-    state.busy.add(channel); button.disabled = true;
-    try {
-      const params = new URLSearchParams({ ch: channel, state: state.data[channel] ? '0' : '1' });
-      await getJSON(`/api/relay?${params}`);
-      await upd();
-    } catch (error) {
-      $('ts').textContent = `Could not update ${label.toLowerCase()} — retrying…`;
-    } finally {
-      state.busy.delete(channel); button.disabled = false;
-    }
-  }
-  function spark(id, values, color) {
-    const canvas = $(id), rect = canvas.getBoundingClientRect();
-    if (!rect.width) return;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(rect.width * ratio); canvas.height = Math.round(58 * ratio);
-    const ctx = canvas.getContext('2d'); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, rect.width, 58);
-    const points = Array.isArray(values) ? values.map(v => typeof v === 'number' && Number.isFinite(v) ? v : null) : [];
-    const valid = points.filter(v => v !== null); if (valid.length < 2) return;
-    const min = Math.min(...valid), range = Math.max(...valid) - min || 1, step = rect.width / Math.max(points.length - 1, 1);
-    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
-    let drawing = false;
-    points.forEach((v, i) => { if (v === null) { drawing = false; return; } const x = i * step, y = 50 - ((v - min) / range) * 42; if (drawing) ctx.lineTo(x, y); else { ctx.moveTo(x, y); drawing = true; } });
-    ctx.stroke();
-  }
-  async function hist() {
-    try {
-      const d = await getJSON('/api/history');
-      if (!d || typeof d !== 'object') return;
-      state.history = d;
-    } catch (error) { /* Keep the last available history while the endpoint reconnects. */ }
-    spark('ct', state.history.temp, '#ffb74d'); spark('cph', state.history.ph, '#7bd88f'); spark('ctds', state.history.tds, '#4fc3f7');
-  }
-  for (const [channel, [id]] of Object.entries(controls)) $(id).addEventListener('click', () => tg(channel));
-  let resizeTimer;
-  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { spark('ct', state.history.temp, '#ffb74d'); spark('cph', state.history.ph, '#7bd88f'); spark('ctds', state.history.tds, '#4fc3f7'); }, 120); });
-  upd(); hist(); setInterval(upd, 2000); setInterval(hist, 10000);
+  const px=i=>L+(DAYS[i]-1)/20*pw, py=v=>T+ph-v/max*ph;
+  x.textAlign='center';
+  DAYS.forEach((dd,i)=>x.fillText('Day '+dd,px(i),H-12));
+  const series=[[d.bejo,'#3ddc84','BEJO'],[d.conv,'#4fc3f7','Conventional']];
+  series.forEach(([arr,col])=>{
+    x.strokeStyle=col;x.lineWidth=3;x.beginPath();
+    arr.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));x.stroke();
+    x.fillStyle=col;arr.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),4,0,7);x.fill();});
+  });
+  x.textAlign='left';
+  series.forEach(([,col,name],i)=>{
+    x.fillStyle=col;x.fillRect(L+i*120,12,12,12);
+    x.fillStyle='#e8f5ec';x.fillText(name,L+i*120+18,22);
+  });
+  x.fillStyle='#8fb09a';x.textAlign='right';x.fillText(d.label,W-R,22);
+
+  let h='<tr><th>Day</th><th>BEJO</th><th>Conventional</th></tr>';
+  DAYS.forEach((dd,i)=>h+=`<tr><td>${dd}</td><td>${d.bejo[i]}</td><td>${d.conv[i]}</td></tr>`);
+  document.getElementById('tbl').innerHTML=h;
+}
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cur=b.dataset.k;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  draw();
+});
+window.addEventListener('resize',draw);
+draw();
 </script>
 </body>
 </html>
-
